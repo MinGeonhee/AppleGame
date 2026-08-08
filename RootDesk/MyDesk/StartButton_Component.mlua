@@ -1,0 +1,52 @@
+@Component
+script StartButton_Component extends Component
+
+	@EventSender("Self")
+	handler HandleButtonClickEvent(ButtonClickEvent event)
+		--------------- Native Event Sender Info ----------------
+		-- Sender: ButtonComponent
+		-- Space: Client
+		---------------------------------------------------------
+		
+		-- Parameters
+		-- local Entity = event.Entity
+		---------------------------------------------------------
+		-- 레디 그룹에서 게임 화면으로 넘어가기
+		--
+		
+		_Game_Logic:Initial();
+		
+		
+		local ReadyGroup  = _EntityService:GetEntityByPath("/ui/TitleGroup")
+		ReadyGroup.Enable = false
+		
+		-- 사과게임 UI 전부 키기
+		
+		-- 뒷배경
+		local BackGroundGroup  = _EntityService:GetEntityByPath("/ui/BackGroundGroup")
+		BackGroundGroup.Enable = true;
+		
+		-- 사과가 그려질 공간
+		local AppleBoardGroup  = _EntityService:GetEntityByPath("/ui/AppleBoardGroup")
+		AppleBoardGroup.Enable = true;
+		
+		-- Drag 할때 나올 사각형 공간
+		local GameBoardGroup  = _EntityService:GetEntityByPath("/ui/GameBoardGroup")
+		GameBoardGroup.Enable = true;
+		
+		--잠시 두
+	end
+
+	@EventSender("Self")
+	handler HandleButtonStateChangeEvent(ButtonStateChangeEvent event)
+		--------------- Native Event Sender Info ----------------
+		-- Sender: ButtonComponent
+		-- Space: Client
+		---------------------------------------------------------
+		
+		-- Parameters
+		local state = event.state
+		---------------------------------------------------------
+	end
+
+end

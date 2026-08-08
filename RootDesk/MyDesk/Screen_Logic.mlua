@@ -1,0 +1,22 @@
+@Logic
+script Screen_Logic extends Logic
+
+	method Vector2 Screen_To_UIPosition(Vector2 _point)
+		return _UILogic:ScreenToUIPosition(_point)
+	end
+
+	method boolean IsInRect(number _target, number _arg1, number _arg2)
+		local min =0
+		local max =0
+		if _arg1 >= _arg2 then
+			min = _arg2
+			max = _arg1
+		else
+			min = _arg1
+			max = _arg2
+		end
+		
+		return (_target >= min) and (_target<max)
+	end
+
+end

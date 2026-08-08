@@ -1,0 +1,106 @@
+@Logic
+script Game_Logic extends Logic
+
+	@Sync
+	property integer Score = 0
+
+	@Sync
+	property number GameTime = 60
+
+	@Sync
+	property number CurTime = 0
+
+	@Sync
+	property boolean IsStartGame = false
+
+	property table AppleBoard = {}
+
+	@ExecSpace("Server")
+	method void Initial()
+		self.IsStartGame = true;
+		self:Reset()
+		self:InitBoard()
+	end
+
+	@ExecSpace("Server")
+	method void InitBoard()
+		-- 시간 점수 초기화
+		
+		
+		self:Spawn_Apple(10,10)
+	end
+
+	@ExecSpace("Client")
+	method void Spawn_Apple(integer _hang, integer _yeol)
+		self.AppleBoard = {}
+		
+		local Apple_ModelID = "model://6a217130-7f4b-4f8f-b9ba-1e69547fb216"
+		local Name = "Apple"
+		local AppleBoardGroup  = _EntityService:GetEntityByPath("/ui/AppleBoardGroup")
+		local StartPos = Vector2(-840,-450)
+		
+		for i = 1 , _yeol do
+			self.AppleBoard[i] = {}
+			for j = 1, _hang do
+				local Apple = _SpawnService:SpawnByModelId(Apple_ModelID,Name.."["..tostring(i).."]".."["..tostring(j).."]",
+					Vector3(StartPos.x + 105 * (i-1),StartPos.y + 100 * (j-1),0),AppleBoardGroup)
+				Apple.Apple_Component:Set_Number(_UtilLogic:RandomIntegerRange(1,9),i,j);
+				self.AppleBoard[i][j] = {i,j}
+			end
+		end
+	end
+
+	@ExecSpace("Server")
+	method void Reset()
+		self.Score = 0
+		self.GameTime = 60
+		self.CurTime = 0
+	end
+
+	@ExecSpace("Client")
+	method void Update_Score(integer _count)
+		self.Score += _count
+		_EntityService:GetEntityByPath("/ui/GameBoardGroup/UI_Score").TextGUIRendererComponent.Text = 
+			tostring(self.Score)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		if self.IsStartGame == true then
+			self.GameTime -= delta
+		end
+		
+		if self.GameTime <= 0 then
+			self:End_Time()
+		end
+		
+		_EntityService:GetEntityByPath("/ui/GameBoardGroup/UI_Timer").TextGUIRendererComponent.Text = string.format("%.2f",self.GameTime)
+		
+	end
+
+	@ExecSpace("Server")
+	method void End_Time()
+		self.IsStartGame = false
+		self.GameTime = 0
+	end
+
+	@ExecSpace("Client")
+	method void End_Game()
+		-- 뒷배경
+		local BackGroundGroup  = _EntityService:GetEntityByPath("/ui/BackGroundGroup")
+		BackGroundGroup.Enable = false;
+		
+		-- 사과가 그려질 공간
+		local AppleBoardGroup  = _EntityService:GetEntityByPath("/ui/AppleBoardGroup")
+		AppleBoardGroup.Enable = false;
+		
+		-- Drag 할때 나올 사각형 공간
+		local GameBoardGroup  = _EntityService:GetEntityByPath("/ui/GameBoardGroup")
+		GameBoardGroup.Enable = false;
+		
+		
+		local TitleGroup  = _EntityService:GetEntityByPath("/ui/TitleGroup")
+		TitleGroup.Enable = true;
+	end
+
+end

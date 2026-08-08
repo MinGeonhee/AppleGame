@@ -1,0 +1,4 @@
+@Component
+script TestComponent extends Component
+	property any NewValue = 0
+end

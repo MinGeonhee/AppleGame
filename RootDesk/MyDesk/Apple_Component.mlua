@@ -1,0 +1,28 @@
+@Component
+script Apple_Component extends Component
+
+	property number AppleNum = 0
+
+	property boolean Enabled = true
+
+	property number i = 0
+
+	property number j = 0
+
+	method void Set_Number(integer _randomNum, number i, number j)
+		self.Entity.TextGUIRendererComponent.Text = tostring(_randomNum)
+		self.i = i 
+		self.j = j
+		self.AppleNum = _randomNum;
+	end
+
+	method void Init()
+		self.Enabled = true;
+	end
+
+	method void Match()
+		self.Enabled = false
+		self.Entity.Visible = false
+	end
+
+end

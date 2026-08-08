@@ -1,0 +1,97 @@
+@Component
+script GameBoard_Component extends Component
+
+	property Vector2 DragStartPoint = Vector2(0,0)
+
+	property LineGUIRendererComponent LineGUIComponent = "395c2638-2544-40cf-b615-a2d48637337c"
+
+	property SyncTable<Entity> Apples
+
+	method void DrawRect(Vector2 _startPoint, Vector2 _endPoint)
+		local StartPoint = _Screen_Logic:Screen_To_UIPosition(_startPoint)
+		local EndPoint = _Screen_Logic:Screen_To_UIPosition(_endPoint)
+		
+		self.LineGUIComponent.Points:Clear()
+		self.LineGUIComponent.Points:Add(LinePoint(StartPoint,Color.yellow,100))
+		self.LineGUIComponent.Points:Add(LinePoint(Vector2(EndPoint.x,StartPoint.y),Color.yellow,100))
+		self.LineGUIComponent.Points:Add(LinePoint(Vector2(EndPoint.x,EndPoint.y),Color.yellow,100))
+		self.LineGUIComponent.Points:Add(LinePoint(Vector2(StartPoint.x,EndPoint.y),Color.yellow,100))
+		self.LineGUIComponent.Loop = true;
+	end
+
+	method void DragEndEvent(Vector2 _endDragPoint)
+		local Apples = self:Get_Apples(self.DragStartPoint,_endDragPoint)
+		
+		local sum = 0
+		local Count = 0
+		
+		for _,v in pairs(Apples) do
+			sum+= v.AppleNum
+			Count+=1;
+		end
+		
+		if sum == 10 then
+			_Game_Logic:Update_Score(Count)
+			for _,v in pairs(Apples) do
+				v:Match()
+			end
+			
+		end
+	end
+
+	method SyncTable<Apple_Component> Get_Apples(Vector2 arg1, Vector2 arg2)
+		local StartPoint = _Screen_Logic:Screen_To_UIPosition(arg1)
+		local EndPoint = _Screen_Logic:Screen_To_UIPosition(arg2)
+		
+		local AppleBoardGroup = _EntityService:GetEntityByPath("/ui/AppleBoardGroup")
+		local t ={}
+		
+		for k , v in pairs(AppleBoardGroup.Children) do
+			if not v.Apple_Component.Enabled then
+				continue
+			end
+			local Position = v.UITransformComponent.Position
+			if( _Screen_Logic:IsInRect(Position.x,StartPoint.x,EndPoint.x))
+				and (_Screen_Logic:IsInRect(Position.y,StartPoint.y,EndPoint.y))
+			then
+				table.insert(t,v.Apple_Component)
+			end
+		end
+		
+		return t
+	end
+
+	@EventSender("Self")
+	handler HandleUITouchDownEvent(UITouchDownEvent event)
+		local Point = event.TouchPoint
+		
+		self.DragStartPoint = Point
+	end
+
+	@EventSender("Self")
+	handler HandleUITouchDragEvent(UITouchDragEvent event)
+		
+		local TouchPoint = event.TouchPoint
+		---------------------------------------------------------
+		
+		self:DrawRect(self.DragStartPoint,TouchPoint);
+		
+	end
+
+	@EventSender("Self")
+	handler HandleUITouchEndDragEvent(UITouchEndDragEvent event)
+		--------------- Native Event Sender Info ----------------
+		-- Sender: UITouchReceiveComponent
+		-- Space: Client
+		---------------------------------------------------------
+		
+		-- Parameters
+		-- local Entity = event.Entity
+		-- local TouchId = event.TouchId
+		local TouchPoint = event.TouchPoint
+		---------------------------------------------------------
+		self:DragEndEvent(TouchPoint)
+		self.LineGUIComponent.Points:Clear()
+	end
+
+end
